@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
-<html lang="en">
-	<head>
+<!-- saved from url=(0033)http://nfbgu1.ru/webgl/webgl.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 		<title>three.js webgl - геометрические фигуры</title>
-		<meta charset="utf-8">
+		
 		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
-		<link type="text/css" rel="stylesheet" href="https://nfuu.ru/webgl/main.css">
+		<link type="text/css" rel="stylesheet" href="https://threejs.org/examples/main.css">
 	</head>
 	<body>
 		<div id="info">
@@ -14,26 +13,30 @@
 
 		<!-- Import maps polyfill -->
 		<!-- Remove this when import maps will be widely supported -->
-		<script async src="https://nfuu.ru/webgl/js/es-module-shims.js"></script>
+		<script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
 
 		<script type="importmap">
 			{
 				"imports": {
-					"three": "https://nfuu.ru/webgl/js/three.module.js"
+					"three": "https://threejs.org/build/three.module.js",
+					"three/addons/": "https://threejs.org/examples/jsm/"
 				}
 			}
 		</script>
 		<script type="module">
 
 			import * as THREE from 'three';
-			import { OrbitControls } from 'https://nfuu.ru/webgl/js/OrbitControls.js';
-			import { TeapotGeometry } from 'https://nfuu.ru/webgl/js/TeapotGeometry.js';
-          
+			import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+			import { EventControls } from 'https://alexan0308.github.io/threejs/examples/js/controls/EventControls.js';
+			import { TeapotGeometry } from 'https://threejs.org/examples/jsm/geometries/TeapotGeometry.js';
+
 			var camera, scene, renderer;
-			var controls;
+			var controls, eventControl;
 			var ambientLight, light;
-          	let object;
-			init();
+			const dragObjects = [];
+			var Cube;
+			
+			init(); 
 			animate();
 
 			function init() {
@@ -42,13 +45,15 @@
 				document.body.appendChild( container );
 
 				// CAMERA
-				camera = new THREE.PerspectiveCamera( 80, window.innerWidth / window.innerHeight, 1, 80000 );
-              
-				// LIGHTS
-				ambientLight = new THREE.AmbientLight( 0x333333, 50 );	// 0.2
+				camera = new THREE.PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 1, 5000 );
+				camera.position.set( 300, 700, 1200 );
 
-				light = new THREE.DirectionalLight( 0xFFFFFF, 1.0 );
-				light.position.set( 1, 1, 1 );				
+				// LIGHTS
+				ambientLight = new THREE.AmbientLight( 0x333333, 4.0 );	// 0.2
+
+				light = new THREE.DirectionalLight( 0xFFFFE0, 3.0 );
+				
+				light.position.set( 10, 10, 10 );						
 				// direction is set in GUI
 
 				// RENDERER
@@ -63,17 +68,14 @@
 				// CONTROLS
 				controls = new OrbitControls( camera, renderer.domElement );
 				controls.addEventListener( 'change', render );
-				//controls.rotateSpeed = 0.05; 
+				controls.rotateSpeed = 0.5; 
 				controls.enableZoom = true;  
 				controls.zoomSpeed = 0.5;  
 
 				controls.minDistance = 500;
-				controls.maxDistance = 5000;
+				controls.maxDistance = 2500;
 				
 				controls.enableDamping = true;
-				camera.position.set( 0, 300, 600 );
-			    controls.target.set( 0, 200, 0 );           
-              
 
 				// scene itself
 				scene = new THREE.Scene();
@@ -83,57 +85,32 @@
 				scene.add( light );
 			
 
-				// scene objects
-              
-              const scale = 10; // коэф. масштабирования
+				// Объекты меняем тут
+
+			              const scale = 10; // коэф. масштабирования
               const curve = new THREE.CubicBezierCurve(
-                  new THREE.Vector2( 5, 0 ).multiplyScalar(scale),
-                  new THREE.Vector2( 16, 5 ).multiplyScalar(scale),
-                  new THREE.Vector2( 3, 9 ).multiplyScalar(scale),
-                  new THREE.Vector2( 7, 15 ).multiplyScalar(scale)
+                  new THREE.Vector2( 7, 30 ).multiplyScalar(scale),
+                  new THREE.Vector2( 5, 10 ).multiplyScalar(scale),
+
+				  
+                  new THREE.Vector2( 25, 15 ).multiplyScalar(scale),
+                  new THREE.Vector2( 10, 2 ).multiplyScalar(scale),
+				  
+
               );
 			  
               const points = curve.getPoints( 36 );                 
-          
-              var geometry = new THREE.LatheGeometry( points, 64 );
+              
+              var geometry = new THREE.LatheGeometry( points, 604 );
 
-				var material1 = new THREE.MeshPhongMaterial( { color: 0xff0000 } );
-				var material2 = new THREE.MeshPhongMaterial( { color: 0x808080, side: THREE.BackSide } );
-				var object1 = new THREE.Mesh( geometry, material1 );
-				var object2 = new THREE.Mesh( geometry, material2 );       
-				object1.position.set( -200, 0, 0);
-				object2.position.set( -200, 0, 0);
-				scene.add(object1);
-				scene.add(object2);	
-              
-              
-              
-              
-              // вторая чаша
-              
-              
-              const curve2 = new THREE.CubicBezierCurve(
-                  new THREE.Vector2( 11, 0 ).multiplyScalar(scale),
-                  new THREE.Vector2( 0, 13 ).multiplyScalar(scale),
-                  new THREE.Vector2( 20, 9 ).multiplyScalar(scale),
-                  new THREE.Vector2( 30, 30 ).multiplyScalar(scale)
-              );
-			  
-              const points2 = curve2.getPoints( 36 );                 
-          
-              var geometry2 = new THREE.LatheGeometry( points2, 64 );
+			var material1 = new THREE.MeshPhongMaterial( { color: 0x78858B } );
+			var material2 = new THREE.MeshPhongMaterial( { color: 0x808080, side: THREE.BackSide } );
+			var object1 = new THREE.Mesh( geometry, material1 );
+			var object2 = new THREE.Mesh( geometry, material2 );       
 
-				var mater1 = new THREE.MeshPhongMaterial( { color: 0x0000ff } );
-				var mater2 = new THREE.MeshPhongMaterial( { color: 0x808080, side: THREE.BackSide } );
-				var obj1 = new THREE.Mesh( geometry2, mater1 );
-				var obj2 = new THREE.Mesh( geometry2, mater2 );       
-				obj1.position.set( 200, 0, 0);
-				obj2.position.set( 200, 0, 0);
-				scene.add(obj1);
-				scene.add(obj2);	              
-              
-                                     
-              
+              scene.add(object1);
+              scene.add(object2);			
+
 			}
 
 			// EVENT HANDLERS
@@ -153,19 +130,14 @@
 			function animate() {
 
 				requestAnimationFrame( animate );
-				controls.update(500); //
+				controls.update(); //
+				//Cube.position.x +=1;
+				//Cube.rotation.z += 0.1;
 				render();
 
 			}
 
 			function render() {
-
-				//var timer = Date.now() * 0.0001;
-
-				//camera.position.x = Math.cos( timer ) * 800;
-				//camera.position.z = Math.sin( timer ) * 800;
-
-				//camera.lookAt( scene.position );
 
 				renderer.render( scene, camera );
 
@@ -174,5 +146,5 @@
 
 		</script>
 
-	</body>
-</html>
+	
+</body></html>
